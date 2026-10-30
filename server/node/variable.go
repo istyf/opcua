@@ -18,6 +18,7 @@ type ValueFunc func() *ua.DataValue
 
 type variableValueSource struct {
 	snapshotDataValue func() *ua.DataValue
+	snapshotContext   func(context.Context) *ua.DataValue
 	onChange          func(func())
 	setDataValue      func(*ua.DataValue)
 }
@@ -237,6 +238,10 @@ func dataValueSourceFromBinding(binding types.DataValueBinding) variableValueSou
 		onChange:          binding.OnChange,
 	}
 
+	if contextual, ok := binding.(types.ContextDataValueBinding); ok {
+		source.snapshotContext = contextual.SnapshotDataValueContext
+	}
+
 	if mutableBinding, ok := binding.(types.MutableDataValueBinding); ok {
 		source.setDataValue = mutableBinding.SetDataValue
 	}
@@ -254,6 +259,16 @@ func dataValueSourceFromValueBinding(binding types.ValueBinding) variableValueSo
 			return values.DataValueFromValue(value)
 		},
 		onChange: binding.OnChange,
+	}
+
+	if contextual, ok := binding.(types.ContextValueBinding); ok {
+		source.snapshotContext = func(ctx context.Context) *ua.DataValue {
+			value := contextual.SnapshotContext(ctx)
+			if value == nil {
+				return nil
+			}
+			return values.DataValueFromValue(value)
+		}
 	}
 
 	if mutableBinding, ok := binding.(types.MutableValueBinding); ok {
@@ -419,6 +434,9 @@ func (n *variableNode) Attribute(ctx context.Context, id ua.AttributeID) (*types
 			}), nil
 		}
 
+		if n.valueSource.snapshotContext != nil {
+			return NewAttrValue(cloneDataValue(n.valueSource.snapshotContext(ctx))), nil
+		}
 		return NewAttrValue(n.Value()), nil
 	}
 

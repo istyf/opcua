@@ -71,14 +71,14 @@ func MethodObjectName(ctx context.Context) string {
 }
 
 func WithPreferedLocales(ctx context.Context, locales []string) context.Context {
-	sc := load(ctx)
+	sc := *load(ctx)
 
 	if len(locales) == 0 {
 		locales = defaultLocales
 	}
 
 	sc.preferedLocales = locales
-	return store(ctx, sc)
+	return store(ctx, &sc)
 }
 
 func PreferedLocalesFromContext(ctx context.Context) iter.Seq[string] {

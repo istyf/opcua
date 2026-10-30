@@ -199,6 +199,15 @@ type ValueBinding interface {
 	OnChange(func())
 }
 
+// ContextValueBinding optionally resolves a dynamic variable's value using the
+// read request context, including the Session's preferred locales. Attribute
+// reads use SnapshotContext; VariableNode.Value uses Snapshot as a fallback.
+// Contextual snapshots are not called to infer the variable's datatype.
+type ContextValueBinding interface {
+	ValueBinding
+	SnapshotContext(context.Context) any
+}
+
 // MutableValueBinding extends ValueBinding with mutation support for simple
 // value-centric dynamic variables.
 type MutableValueBinding interface {
@@ -212,6 +221,15 @@ type MutableValueBinding interface {
 type DataValueBinding interface {
 	SnapshotDataValue() *ua.DataValue
 	OnChange(func())
+}
+
+// ContextDataValueBinding optionally resolves a dynamic variable's DataValue
+// using the read request context, including the Session's preferred locales.
+// Attribute reads use SnapshotDataValueContext; VariableNode.Value uses
+// SnapshotDataValue as a fallback. Returned DataValues are shallow-cloned.
+type ContextDataValueBinding interface {
+	DataValueBinding
+	SnapshotDataValueContext(context.Context) *ua.DataValue
 }
 
 // MutableDataValueBinding extends DataValueBinding with mutation support for

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gopcua/opcua/id"
+	srvctx "github.com/gopcua/opcua/server/context"
 	"github.com/gopcua/opcua/server/types"
 	"github.com/gopcua/opcua/ua"
 	"github.com/gopcua/opcua/ualog"
@@ -87,8 +88,7 @@ func (s *MonitoredItemService) DeleteMonitoredItem(id uint32) {
 	// we've got to go backwards because we're deleting from the slice as we go.
 	// I'm guessing this loop is less efficient than slices.DeleteFunc but it's what we've got.
 	delete(s.items, id)
-	for i := len(s.nodes[nodeid]) - 1; i >= 0; i-- {
-		n := s.nodes[nodeid][i]
+	for i, n := range slices.Backward(s.nodes[nodeid]) {
 		if n == nil {
 			continue
 		}
@@ -101,8 +101,7 @@ func (s *MonitoredItemService) DeleteMonitoredItem(id uint32) {
 		delete(s.nodes, nodeid)
 	}
 
-	for i := len(s.subs[item.Sub.ID]) - 1; i >= 0; i-- {
-		n := s.subs[item.Sub.ID][i]
+	for i, n := range slices.Backward(s.subs[item.Sub.ID]) {
 		if n == nil {
 			continue
 		}
@@ -155,7 +154,7 @@ func (s *MonitoredItemService) ChangeNotification(ctx context.Context, n *ua.Nod
 
 	for i := range items {
 		item := items[i]
-		if item == nil {
+		if item == nil || item.Sub == nil {
 			continue
 		}
 		if item.Kind != monitoredItemKindDataChange {
@@ -170,7 +169,11 @@ func (s *MonitoredItemService) ChangeNotification(ctx context.Context, n *ua.Nod
 			item.Sub.NotifyChannel <- subscriptionDataChangeNotification(item, val)
 			continue
 		}
-		dv := ns.Attribute(ctx, n, item.Req.ItemToMonitor.AttributeID)
+		itemCtx := ctx
+		if item.Sub.session != nil {
+			itemCtx = srvctx.WithPreferedLocales(ctx, item.Sub.session.Locales())
+		}
+		dv := ns.Attribute(itemCtx, n, item.Req.ItemToMonitor.AttributeID)
 		val.Value = dv
 		item.Sub.NotifyChannel <- subscriptionDataChangeNotification(item, val)
 	}
