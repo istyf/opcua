@@ -76,6 +76,10 @@ func TestImportNodeSetSkipsDeprecatedNodesByDefault(t *testing.T) {
 	t.Parallel()
 
 	srv := New(t.Context()).(*serverImpl)
+	var out bytes.Buffer
+	ctx := ualog.New(t.Context(), ualog.WithHandler(slog.NewTextHandler(&out, &slog.HandlerOptions{
+		Level: slog.LevelWarn,
+	})))
 
 	nodes := &schema.UANodeSet{
 		NamespaceUris: &schema.UriTable{
@@ -84,6 +88,8 @@ func TestImportNodeSetSkipsDeprecatedNodesByDefault(t *testing.T) {
 		Aliases: &schema.AliasTable{
 			Alias: []*schema.NodeIdAlias{
 				{AliasAttr: "Organizes", Value: "i=35"},
+				{AliasAttr: "DeprecatedNode", Value: "ns=1;i=3101"},
+				{AliasAttr: "MissingNode", Value: "ns=1;i=3102"},
 			},
 		},
 		UAObject: []*schema.UAObject{
@@ -117,7 +123,9 @@ func TestImportNodeSetSkipsDeprecatedNodesByDefault(t *testing.T) {
 		},
 	}
 
-	require.NoError(t, srv.ImportNodeSet(t.Context(), nodes))
+	require.NoError(t, srv.ImportNodeSet(ctx, nodes))
+	assert.NotContains(t, out.String(), "alias=DeprecatedNode")
+	assert.Contains(t, out.String(), `msg="failed to load alias" alias=MissingNode`)
 
 	current := srv.Node(ua.NewNumericNodeID(1, 3100))
 	require.NotNil(t, current)

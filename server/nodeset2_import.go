@@ -760,7 +760,9 @@ func (s *serverImpl) refsImportNodeSet(ctx context.Context, nodes *schema.UANode
 		aliasID := mustParseAndConvertNodeID(aliases[alias])
 		refnode := s.Node(aliasID)
 		if refnode == nil {
-			ualog.Warn(ctx, "failed to load alias", ualog.String("alias", alias))
+			if !isSkippedNodeID(aliasID) {
+				ualog.Warn(ctx, "failed to load alias", ualog.String("alias", alias))
+			}
 			continue
 		}
 		rt := new(schema.UAReferenceType)
