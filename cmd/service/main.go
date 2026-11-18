@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/csv"
 	"flag"
 	"go/format"
 	"io"
@@ -20,6 +21,8 @@ var in, out, pkg string
 func main() {
 	log.SetFlags(0)
 
+	nodeIDs := flag.String("nodeids", "schema/NodeIds.csv", "Path to NodeIds.csv used to select binary encoding registrations")
+
 	flag.StringVar(&in, "in", "schema/Opc.Ua.Types.bsd", "Path to Opc.Ua.Types.bsd file")
 	flag.StringVar(&out, "out", "ua", "Path to output directory")
 	flag.StringVar(&pkg, "pkg", "ua", "Go package name")
@@ -30,10 +33,40 @@ func main() {
 		log.Fatalf("Failed to read type definitions: %s", err)
 	}
 
+	binaryEncodings, err := readBinaryEncodings(*nodeIDs)
+	if err != nil {
+		log.Fatalf("Failed to read binary encoding IDs from %s: %v", *nodeIDs, err)
+	}
+
 	writeEnums(Enums(dict))
 	writeServiceRegister(ExtObjects(dict))
 	writeExtObjects(ExtObjects(dict))
-	writeRegisterExtObjects(ExtObjects(dict))
+	writeRegisterExtObjects(ExtObjects(dict), binaryEncodings)
+}
+
+// readBinaryEncodings returns Go type names with declared binary encoding IDs.
+func readBinaryEncodings(filename string) (map[string]struct{}, error) {
+	f, err := os.Open(filename)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	r := csv.NewReader(f)
+	r.FieldsPerRecord = 3
+	encodings := make(map[string]struct{})
+	for {
+		row, err := r.Read()
+		if err == io.EOF {
+			return encodings, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		if name, ok := strings.CutSuffix(row[0], "_Encoding_DefaultBinary"); ok && row[2] == "Object" {
+			encodings[goname.Format(name)] = struct{}{}
+		}
+	}
 }
 
 func writeEnums(enums []Type) {
@@ -70,9 +103,16 @@ func writeExtObjects(objs []Type) {
 	write(b.Bytes(), path.Join(out, "extobjs_gen.go"))
 }
 
-func writeRegisterExtObjects(objs []Type) {
+func writeRegisterExtObjects(objs []Type, binaryEncodings map[string]struct{}) {
+	// Schema structures do not necessarily have a binary encoding node.
+	var registered []Type
+	for _, obj := range objs {
+		if _, ok := binaryEncodings[obj.Name]; ok {
+			registered = append(registered, obj)
+		}
+	}
 	var b bytes.Buffer
-	if err := tmplRegExtObjs.Execute(&b, objs); err != nil {
+	if err := tmplRegExtObjs.Execute(&b, registered); err != nil {
 		log.Fatal(err)
 	}
 	write(b.Bytes(), path.Join(out, "register_extobjs_gen.go"))
