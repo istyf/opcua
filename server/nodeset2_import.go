@@ -75,6 +75,8 @@ func (s *serverImpl) ImportNodeSet(ctx context.Context, nodes *schema.UANodeSet)
 		return fmt.Errorf("problem creating namespaces: %w", err)
 	}
 
+	ualog.Info(ctx, "new node set", ualog.String("last_modified", nodes.LastModifiedAttr))
+
 	err = s.nodesImportNodeSet(ctx, nodes, idLookup)
 	if err != nil {
 		return fmt.Errorf("problem creating nodes: %w", err)
@@ -122,8 +124,6 @@ func (s *serverImpl) namespacesImportNodeSet(nodes *schema.UANodeSet) (*nsIDLook
 }
 
 func (s *serverImpl) nodesImportNodeSet(ctx context.Context, nodes *schema.UANodeSet, nsID *nsIDLookup) error {
-
-	ualog.Info(ctx, "new node set", ualog.String("last_modified", nodes.LastModifiedAttr))
 
 	localizedTextsFromSchema := func(localizedText []*schema.LocalizedText, defaultText string) []*ua.LocalizedText {
 		nrofTexts := len(localizedText)
@@ -694,8 +694,6 @@ func (s *serverImpl) nodesImportNodeSet(ctx context.Context, nodes *schema.UANod
 
 func (s *serverImpl) refsImportNodeSet(ctx context.Context, nodes *schema.UANodeSet, nsID *nsIDLookup) error {
 
-	ualog.Info(ctx, "new node set", ualog.String("last_modified", nodes.LastModifiedAttr))
-
 	aliases := make(map[string]string)
 
 	mustParseAndConvertNodeID := func(nodeID string) *ua.NodeID {
@@ -1119,9 +1117,7 @@ func (s *serverImpl) refsImportNodeSet(ctx context.Context, nodes *schema.UANode
 		}
 		nid := mustParseAndConvertNodeID(ot.NodeIdAttr)
 		node := s.Node(nid)
-		if nid.IntID() == id.RootFolder {
-			ualog.Info(ctx, "doing root")
-		}
+
 		if ot.References == nil {
 			continue
 		}
