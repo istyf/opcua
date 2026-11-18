@@ -1468,10 +1468,23 @@ const (
 	Streams                                                                                                                                   = 24230
 	TalkerStreams                                                                                                                             = 24231
 	ListenerStreams                                                                                                                           = 24232
+	NumberRange_Encoding_DefaultBinary                                                                                                        = 24250
+	AliasNameVerboseDataType_Encoding_DefaultBinary                                                                                           = 24262
 	UserManagement                                                                                                                            = 24290
 	UserManagementDataType_Encoding_DefaultBinary                                                                                             = 24292
 	UserManagementDataType_Encoding_DefaultXML                                                                                                = 24296
 	UserManagementDataType_Encoding_DefaultJSON                                                                                               = 24300
+	AliasCategoryUpdateDataType_Encoding_DefaultBinary                                                                                        = 24338
+	AliasUpdateDataType_Encoding_DefaultBinary                                                                                                = 24339
+	NumberRange_Encoding_DefaultXML                                                                                                           = 24352
+	AliasNameVerboseDataType_Encoding_DefaultXML                                                                                              = 24353
+	AliasCategoryUpdateDataType_Encoding_DefaultXML                                                                                           = 24354
+	AliasUpdateDataType_Encoding_DefaultXML                                                                                                   = 24355
+	NumberRange_Encoding_DefaultJSON                                                                                                          = 24368
+	AliasNameVerboseDataType_Encoding_DefaultJSON                                                                                             = 24369
+	AliasCategoryUpdateDataType_Encoding_DefaultJSON                                                                                          = 24370
+	AliasUpdateDataType_Encoding_DefaultJSON                                                                                                  = 24371
+	DefaultJSON                                                                                                                               = 24502
 	IetfBaseNetworkInterfaceType_InterfaceName_Placeholder                                                                                    = 25226
 	PriorityMappingEntryType_Encoding_DefaultBinary                                                                                           = 25239
 	PriorityMappingEntryType_Encoding_DefaultXML                                                                                              = 25243
@@ -3034,10 +3047,23 @@ var nameObject = map[uint32]string{
 	24230: "Streams",
 	24231: "TalkerStreams",
 	24232: "ListenerStreams",
+	24250: "NumberRange_Encoding_DefaultBinary",
+	24262: "AliasNameVerboseDataType_Encoding_DefaultBinary",
 	24290: "UserManagement",
 	24292: "UserManagementDataType_Encoding_DefaultBinary",
 	24296: "UserManagementDataType_Encoding_DefaultXML",
 	24300: "UserManagementDataType_Encoding_DefaultJSON",
+	24338: "AliasCategoryUpdateDataType_Encoding_DefaultBinary",
+	24339: "AliasUpdateDataType_Encoding_DefaultBinary",
+	24352: "NumberRange_Encoding_DefaultXML",
+	24353: "AliasNameVerboseDataType_Encoding_DefaultXML",
+	24354: "AliasCategoryUpdateDataType_Encoding_DefaultXML",
+	24355: "AliasUpdateDataType_Encoding_DefaultXML",
+	24368: "NumberRange_Encoding_DefaultJSON",
+	24369: "AliasNameVerboseDataType_Encoding_DefaultJSON",
+	24370: "AliasCategoryUpdateDataType_Encoding_DefaultJSON",
+	24371: "AliasUpdateDataType_Encoding_DefaultJSON",
+	24502: "DefaultJSON",
 	25226: "IetfBaseNetworkInterfaceType_InterfaceName_Placeholder",
 	25239: "PriorityMappingEntryType_Encoding_DefaultBinary",
 	25243: "PriorityMappingEntryType_Encoding_DefaultXML",

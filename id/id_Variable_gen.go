@@ -8699,6 +8699,9 @@ const (
 	OpcUa_BinarySchema_ReceiveQosPriorityDataType                                                                                                                                    = 23900
 	OpcUa_BinarySchema_ReceiveQosPriorityDataType_DataTypeVersion                                                                                                                    = 23901
 	OpcUa_BinarySchema_ReceiveQosPriorityDataType_DictionaryFragment                                                                                                                 = 23902
+	BaseAnalogType_InstrumentNumberRange                                                                                                                                             = 23904
+	BaseAnalogType_EUNumberRange                                                                                                                                                     = 23905
+	AnalogNumberItemType_EUNumberRange                                                                                                                                               = 23907
 	AuditClientEventType_ServerURI                                                                                                                                                   = 23908
 	OpcUa_BinarySchema_DatagramConnectionTransport2DataType                                                                                                                          = 23909
 	OpcUa_BinarySchema_DatagramConnectionTransport2DataType_DataTypeVersion                                                                                                          = 23910
@@ -8709,6 +8712,10 @@ const (
 	OpcUa_BinarySchema_DatagramDataSetReaderTransportDataType                                                                                                                        = 23915
 	OpcUa_BinarySchema_DatagramDataSetReaderTransportDataType_DataTypeVersion                                                                                                        = 23916
 	OpcUa_BinarySchema_DatagramDataSetReaderTransportDataType_DictionaryFragment                                                                                                     = 23917
+	AnalogNumberUnitRangeType_EUNumberRange                                                                                                                                          = 23927
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_FindAliasVerbose_InputArguments                                                                                         = 23931
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_FindAliasVerbose_OutputArguments                                                                                        = 23935
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_AddAliasesToCategory_InputArguments                                                                                     = 23937
 	OpcUa_XMLSchema_StandaloneSubscribedDataSetRefDataType                                                                                                                           = 23938
 	OpcUa_XMLSchema_StandaloneSubscribedDataSetRefDataType_DataTypeVersion                                                                                                           = 23939
 	OpcUa_XMLSchema_StandaloneSubscribedDataSetRefDataType_DictionaryFragment                                                                                                        = 23940
@@ -8730,12 +8737,20 @@ const (
 	OpcUa_XMLSchema_TransmitQosPriorityDataType                                                                                                                                      = 23956
 	OpcUa_XMLSchema_TransmitQosPriorityDataType_DataTypeVersion                                                                                                                      = 23957
 	OpcUa_XMLSchema_TransmitQosPriorityDataType_DictionaryFragment                                                                                                                   = 23958
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_AddAliasesToCategory_OutputArguments                                                                                    = 23959
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_DeleteAliasesFromCategory_InputArguments                                                                                = 23961
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_DeleteAliasesFromCategory_OutputArguments                                                                               = 23962
+	AliasNameCategoryType_FindAliasVerbose_InputArguments                                                                                                                            = 23964
 	OpcUa_XMLSchema_ReceiveQosDataType                                                                                                                                               = 23965
 	OpcUa_XMLSchema_ReceiveQosDataType_DataTypeVersion                                                                                                                               = 23966
 	OpcUa_XMLSchema_ReceiveQosDataType_DictionaryFragment                                                                                                                            = 23967
 	OpcUa_XMLSchema_ReceiveQosPriorityDataType                                                                                                                                       = 23968
 	OpcUa_XMLSchema_ReceiveQosPriorityDataType_DataTypeVersion                                                                                                                       = 23969
 	OpcUa_XMLSchema_ReceiveQosPriorityDataType_DictionaryFragment                                                                                                                    = 23970
+	AliasNameCategoryType_FindAliasVerbose_OutputArguments                                                                                                                           = 23971
+	AliasNameCategoryType_AddAliasesToCategory_InputArguments                                                                                                                        = 23973
+	AliasNameCategoryType_AddAliasesToCategory_OutputArguments                                                                                                                       = 23974
+	AliasNameCategoryType_DeleteAliasesFromCategory_InputArguments                                                                                                                   = 23976
 	OpcUa_XMLSchema_DatagramConnectionTransport2DataType                                                                                                                             = 23977
 	OpcUa_XMLSchema_DatagramConnectionTransport2DataType_DataTypeVersion                                                                                                             = 23978
 	OpcUa_XMLSchema_DatagramConnectionTransport2DataType_DictionaryFragment                                                                                                          = 23979
@@ -8745,6 +8760,7 @@ const (
 	OpcUa_XMLSchema_DatagramDataSetReaderTransportDataType                                                                                                                           = 23983
 	OpcUa_XMLSchema_DatagramDataSetReaderTransportDataType_DataTypeVersion                                                                                                           = 23984
 	OpcUa_XMLSchema_DatagramDataSetReaderTransportDataType_DictionaryFragment                                                                                                        = 23985
+	AliasNameCategoryType_DeleteAliasesFromCategory_OutputArguments                                                                                                                  = 23986
 	AuditClientUpdateMethodResultEventType_ObjectID                                                                                                                                  = 23994
 	AuditClientUpdateMethodResultEventType_MethodID                                                                                                                                  = 23995
 	AuditClientUpdateMethodResultEventType_StatusCodeID                                                                                                                              = 23998
@@ -8756,18 +8772,42 @@ const (
 	PublishSubscribe_SubscribedDataSets_AddSubscribedDataSet_InputArguments                                                                                                          = 24011
 	PublishSubscribe_SubscribedDataSets_AddSubscribedDataSet_OutputArguments                                                                                                         = 24012
 	PublishSubscribe_SubscribedDataSets_RemoveSubscribedDataSet_InputArguments                                                                                                       = 24014
+	FindAliasVerboseMethodType_InputArguments                                                                                                                                        = 24015
 	DatagramDataSetReaderTransportType_Address_NetworkInterface                                                                                                                      = 24018
 	DatagramDataSetReaderTransportType_Address_NetworkInterface_Selections                                                                                                           = 24019
 	DatagramDataSetReaderTransportType_Address_NetworkInterface_SelectionDescriptions                                                                                                = 24020
 	DatagramDataSetReaderTransportType_Address_NetworkInterface_RestrictToList                                                                                                       = 24021
 	DatagramDataSetReaderTransportType_DatagramQos                                                                                                                                   = 24022
 	DatagramDataSetReaderTransportType_Topic                                                                                                                                         = 24023
+	FindAliasVerboseMethodType_OutputArguments                                                                                                                                       = 24024
+	AddAliasesToCategoryMethodType_InputArguments                                                                                                                                    = 24026
+	AddAliasesToCategoryMethodType_OutputArguments                                                                                                                                   = 24027
+	DeleteAliasesFromCategoryMethodType_InputArguments                                                                                                                               = 24029
+	DeleteAliasesFromCategoryMethodType_OutputArguments                                                                                                                              = 24030
 	OpcUa_BinarySchema_ProgramDiagnostic2DataType                                                                                                                                    = 24035
 	OpcUa_BinarySchema_ProgramDiagnostic2DataType_DataTypeVersion                                                                                                                    = 24036
 	OpcUa_BinarySchema_ProgramDiagnostic2DataType_DictionaryFragment                                                                                                                 = 24037
 	OpcUa_XMLSchema_ProgramDiagnostic2DataType                                                                                                                                       = 24039
 	OpcUa_XMLSchema_ProgramDiagnostic2DataType_DataTypeVersion                                                                                                                       = 24040
 	OpcUa_XMLSchema_ProgramDiagnostic2DataType_DictionaryFragment                                                                                                                    = 24041
+	Aliases_FindAliasVerbose_InputArguments                                                                                                                                          = 24055
+	Aliases_FindAliasVerbose_OutputArguments                                                                                                                                         = 24056
+	Aliases_AddAliasesToCategory_InputArguments                                                                                                                                      = 24058
+	Aliases_AddAliasesToCategory_OutputArguments                                                                                                                                     = 24059
+	Aliases_DeleteAliasesFromCategory_InputArguments                                                                                                                                 = 24061
+	Aliases_DeleteAliasesFromCategory_OutputArguments                                                                                                                                = 24062
+	TagVariables_FindAliasVerbose_InputArguments                                                                                                                                     = 24064
+	TagVariables_FindAliasVerbose_OutputArguments                                                                                                                                    = 24065
+	TagVariables_AddAliasesToCategory_InputArguments                                                                                                                                 = 24067
+	TagVariables_AddAliasesToCategory_OutputArguments                                                                                                                                = 24068
+	TagVariables_DeleteAliasesFromCategory_InputArguments                                                                                                                            = 24070
+	TagVariables_DeleteAliasesFromCategory_OutputArguments                                                                                                                           = 24071
+	Topics_FindAliasVerbose_InputArguments                                                                                                                                           = 24073
+	Topics_FindAliasVerbose_OutputArguments                                                                                                                                          = 24074
+	Topics_AddAliasesToCategory_InputArguments                                                                                                                                       = 24076
+	Topics_AddAliasesToCategory_OutputArguments                                                                                                                                      = 24077
+	Topics_DeleteAliasesFromCategory_InputArguments                                                                                                                                  = 24079
+	Topics_DeleteAliasesFromCategory_OutputArguments                                                                                                                                 = 24080
 	ServerType_ServerCapabilities_MaxMonitoredItems                                                                                                                                  = 24083
 	ServerType_ServerCapabilities_MaxSubscriptionsPerSession                                                                                                                         = 24084
 	ServerType_ServerCapabilities_MaxSelectClauseParameters                                                                                                                          = 24085
@@ -8864,6 +8904,10 @@ const (
 	IPriorityMappingEntryType_PriorityLabel                                                                                                                                          = 24207
 	IPriorityMappingEntryType_PriorityValue_PCP                                                                                                                                      = 24208
 	IPriorityMappingEntryType_PriorityValue_DSCP                                                                                                                                     = 24209
+	IIetfBaseNetworkInterfaceType_Speed_InstrumentNumberRange                                                                                                                        = 24219
+	IIetfBaseNetworkInterfaceType_Speed_EUNumberRange                                                                                                                                = 24221
+	IIeeeBaseEthernetPortType_Speed_InstrumentNumberRange                                                                                                                            = 24223
+	IIeeeBaseEthernetPortType_Speed_EUNumberRange                                                                                                                                    = 24225
 	IIeeeAutoNegotiationStatusType_NegotiationStatus                                                                                                                                 = 24234
 	Duplex_EnumValues                                                                                                                                                                = 24235
 	InterfaceAdminStatus_EnumValues                                                                                                                                                  = 24236
@@ -8875,9 +8919,11 @@ const (
 	TsnListenerStatus_EnumValues                                                                                                                                                     = 24242
 	OPCUANamespaceMetadata_NamespaceFile_MaxByteStringLength                                                                                                                         = 24243
 	FileType_MaxByteStringLength                                                                                                                                                     = 24244
+	IetfBaseNetworkInterfaceType_Speed_InstrumentNumberRange                                                                                                                         = 24245
 	NamespaceMetadataType_NamespaceFile_MaxByteStringLength                                                                                                                          = 24246
 	NamespacesType_NamespaceIDentifier_Placeholder_NamespaceFile_MaxByteStringLength                                                                                                 = 24247
 	FileDirectoryType_FileName_Placeholder_MaxByteStringLength                                                                                                                       = 24248
+	IetfBaseNetworkInterfaceType_Speed_EUNumberRange                                                                                                                                 = 24249
 	CertificateGroupType_TrustList_MaxByteStringLength                                                                                                                               = 24251
 	CertificateGroupFolderType_DefaultApplicationGroup_TrustList_MaxByteStringLength                                                                                                 = 24252
 	CertificateGroupFolderType_DefaultHttpsGroup_TrustList_MaxByteStringLength                                                                                                       = 24253
@@ -8930,6 +8976,43 @@ const (
 	AlarmGroupType_AlarmConditionInstance_Placeholder_RemoveFromService2_InputArguments                                                                                              = 24333
 	AlarmGroupType_AlarmConditionInstance_Placeholder_PlaceInService2_InputArguments                                                                                                 = 24335
 	AlarmGroupType_AlarmConditionInstance_Placeholder_Reset2_InputArguments                                                                                                          = 24337
+	OpcUa_BinarySchema_NumberRange                                                                                                                                                   = 24340
+	OpcUa_BinarySchema_NumberRange_DataTypeVersion                                                                                                                                   = 24341
+	OpcUa_BinarySchema_NumberRange_DictionaryFragment                                                                                                                                = 24342
+	OpcUa_BinarySchema_AliasNameVerboseDataType                                                                                                                                      = 24343
+	OpcUa_BinarySchema_AliasNameVerboseDataType_DataTypeVersion                                                                                                                      = 24344
+	OpcUa_BinarySchema_AliasNameVerboseDataType_DictionaryFragment                                                                                                                   = 24345
+	OpcUa_BinarySchema_AliasCategoryUpdateDataType                                                                                                                                   = 24346
+	OpcUa_BinarySchema_AliasCategoryUpdateDataType_DataTypeVersion                                                                                                                   = 24347
+	OpcUa_BinarySchema_AliasCategoryUpdateDataType_DictionaryFragment                                                                                                                = 24348
+	OpcUa_BinarySchema_AliasUpdateDataType                                                                                                                                           = 24349
+	OpcUa_BinarySchema_AliasUpdateDataType_DataTypeVersion                                                                                                                           = 24350
+	OpcUa_BinarySchema_AliasUpdateDataType_DictionaryFragment                                                                                                                        = 24351
+	OpcUa_XMLSchema_NumberRange                                                                                                                                                      = 24356
+	OpcUa_XMLSchema_NumberRange_DataTypeVersion                                                                                                                                      = 24357
+	OpcUa_XMLSchema_NumberRange_DictionaryFragment                                                                                                                                   = 24358
+	OpcUa_XMLSchema_AliasNameVerboseDataType                                                                                                                                         = 24359
+	OpcUa_XMLSchema_AliasNameVerboseDataType_DataTypeVersion                                                                                                                         = 24360
+	OpcUa_XMLSchema_AliasNameVerboseDataType_DictionaryFragment                                                                                                                      = 24361
+	OpcUa_XMLSchema_AliasCategoryUpdateDataType                                                                                                                                      = 24362
+	OpcUa_XMLSchema_AliasCategoryUpdateDataType_DataTypeVersion                                                                                                                      = 24363
+	OpcUa_XMLSchema_AliasCategoryUpdateDataType_DictionaryFragment                                                                                                                   = 24364
+	OpcUa_XMLSchema_AliasUpdateDataType                                                                                                                                              = 24365
+	OpcUa_XMLSchema_AliasUpdateDataType_DataTypeVersion                                                                                                                              = 24366
+	OpcUa_XMLSchema_AliasUpdateDataType_DictionaryFragment                                                                                                                           = 24367
+	LogObjectType_ReleaseContinuationPoint_InputArguments                                                                                                                            = 24373
+	ReleaseContinuationPointMethodType_InputArguments                                                                                                                                = 24375
+	BaseLogEventType_TraceContext                                                                                                                                                    = 24376
+	ServerLog_ReleaseContinuationPoint_InputArguments                                                                                                                                = 24378
+	OpcUa_BinarySchema_SignatureData                                                                                                                                                 = 24481
+	OpcUa_BinarySchema_SignatureData_DataTypeVersion                                                                                                                                 = 24482
+	OpcUa_BinarySchema_SignatureData_DictionaryFragment                                                                                                                              = 24495
+	OpcUa_XMLSchema_SignatureData                                                                                                                                                    = 24496
+	OpcUa_XMLSchema_SignatureData_DataTypeVersion                                                                                                                                    = 24497
+	OpcUa_XMLSchema_SignatureData_DictionaryFragment                                                                                                                                 = 24498
+	AliasUpdateDataType_DataSetClassID                                                                                                                                               = 24499
+	AliasUpdateDataType_DataSetMetaData                                                                                                                                              = 24500
+	FixedSizeArray                                                                                                                                                                   = 24501
 	CertificateGroupType_CertificateExpired_Suppress2_InputArguments                                                                                                                 = 24519
 	CertificateGroupType_CertificateExpired_Unsuppress2_InputArguments                                                                                                               = 24521
 	CertificateGroupType_CertificateExpired_RemoveFromService2_InputArguments                                                                                                        = 24523
@@ -19261,6 +19344,9 @@ var nameVariable = map[uint32]string{
 	23900: "OpcUa_BinarySchema_ReceiveQosPriorityDataType",
 	23901: "OpcUa_BinarySchema_ReceiveQosPriorityDataType_DataTypeVersion",
 	23902: "OpcUa_BinarySchema_ReceiveQosPriorityDataType_DictionaryFragment",
+	23904: "BaseAnalogType_InstrumentNumberRange",
+	23905: "BaseAnalogType_EUNumberRange",
+	23907: "AnalogNumberItemType_EUNumberRange",
 	23908: "AuditClientEventType_ServerURI",
 	23909: "OpcUa_BinarySchema_DatagramConnectionTransport2DataType",
 	23910: "OpcUa_BinarySchema_DatagramConnectionTransport2DataType_DataTypeVersion",
@@ -19271,6 +19357,10 @@ var nameVariable = map[uint32]string{
 	23915: "OpcUa_BinarySchema_DatagramDataSetReaderTransportDataType",
 	23916: "OpcUa_BinarySchema_DatagramDataSetReaderTransportDataType_DataTypeVersion",
 	23917: "OpcUa_BinarySchema_DatagramDataSetReaderTransportDataType_DictionaryFragment",
+	23927: "AnalogNumberUnitRangeType_EUNumberRange",
+	23931: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_FindAliasVerbose_InputArguments",
+	23935: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_FindAliasVerbose_OutputArguments",
+	23937: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_AddAliasesToCategory_InputArguments",
 	23938: "OpcUa_XMLSchema_StandaloneSubscribedDataSetRefDataType",
 	23939: "OpcUa_XMLSchema_StandaloneSubscribedDataSetRefDataType_DataTypeVersion",
 	23940: "OpcUa_XMLSchema_StandaloneSubscribedDataSetRefDataType_DictionaryFragment",
@@ -19292,12 +19382,20 @@ var nameVariable = map[uint32]string{
 	23956: "OpcUa_XMLSchema_TransmitQosPriorityDataType",
 	23957: "OpcUa_XMLSchema_TransmitQosPriorityDataType_DataTypeVersion",
 	23958: "OpcUa_XMLSchema_TransmitQosPriorityDataType_DictionaryFragment",
+	23959: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_AddAliasesToCategory_OutputArguments",
+	23961: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_DeleteAliasesFromCategory_InputArguments",
+	23962: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_DeleteAliasesFromCategory_OutputArguments",
+	23964: "AliasNameCategoryType_FindAliasVerbose_InputArguments",
 	23965: "OpcUa_XMLSchema_ReceiveQosDataType",
 	23966: "OpcUa_XMLSchema_ReceiveQosDataType_DataTypeVersion",
 	23967: "OpcUa_XMLSchema_ReceiveQosDataType_DictionaryFragment",
 	23968: "OpcUa_XMLSchema_ReceiveQosPriorityDataType",
 	23969: "OpcUa_XMLSchema_ReceiveQosPriorityDataType_DataTypeVersion",
 	23970: "OpcUa_XMLSchema_ReceiveQosPriorityDataType_DictionaryFragment",
+	23971: "AliasNameCategoryType_FindAliasVerbose_OutputArguments",
+	23973: "AliasNameCategoryType_AddAliasesToCategory_InputArguments",
+	23974: "AliasNameCategoryType_AddAliasesToCategory_OutputArguments",
+	23976: "AliasNameCategoryType_DeleteAliasesFromCategory_InputArguments",
 	23977: "OpcUa_XMLSchema_DatagramConnectionTransport2DataType",
 	23978: "OpcUa_XMLSchema_DatagramConnectionTransport2DataType_DataTypeVersion",
 	23979: "OpcUa_XMLSchema_DatagramConnectionTransport2DataType_DictionaryFragment",
@@ -19307,6 +19405,7 @@ var nameVariable = map[uint32]string{
 	23983: "OpcUa_XMLSchema_DatagramDataSetReaderTransportDataType",
 	23984: "OpcUa_XMLSchema_DatagramDataSetReaderTransportDataType_DataTypeVersion",
 	23985: "OpcUa_XMLSchema_DatagramDataSetReaderTransportDataType_DictionaryFragment",
+	23986: "AliasNameCategoryType_DeleteAliasesFromCategory_OutputArguments",
 	23994: "AuditClientUpdateMethodResultEventType_ObjectID",
 	23995: "AuditClientUpdateMethodResultEventType_MethodID",
 	23998: "AuditClientUpdateMethodResultEventType_StatusCodeID",
@@ -19318,18 +19417,42 @@ var nameVariable = map[uint32]string{
 	24011: "PublishSubscribe_SubscribedDataSets_AddSubscribedDataSet_InputArguments",
 	24012: "PublishSubscribe_SubscribedDataSets_AddSubscribedDataSet_OutputArguments",
 	24014: "PublishSubscribe_SubscribedDataSets_RemoveSubscribedDataSet_InputArguments",
+	24015: "FindAliasVerboseMethodType_InputArguments",
 	24018: "DatagramDataSetReaderTransportType_Address_NetworkInterface",
 	24019: "DatagramDataSetReaderTransportType_Address_NetworkInterface_Selections",
 	24020: "DatagramDataSetReaderTransportType_Address_NetworkInterface_SelectionDescriptions",
 	24021: "DatagramDataSetReaderTransportType_Address_NetworkInterface_RestrictToList",
 	24022: "DatagramDataSetReaderTransportType_DatagramQos",
 	24023: "DatagramDataSetReaderTransportType_Topic",
+	24024: "FindAliasVerboseMethodType_OutputArguments",
+	24026: "AddAliasesToCategoryMethodType_InputArguments",
+	24027: "AddAliasesToCategoryMethodType_OutputArguments",
+	24029: "DeleteAliasesFromCategoryMethodType_InputArguments",
+	24030: "DeleteAliasesFromCategoryMethodType_OutputArguments",
 	24035: "OpcUa_BinarySchema_ProgramDiagnostic2DataType",
 	24036: "OpcUa_BinarySchema_ProgramDiagnostic2DataType_DataTypeVersion",
 	24037: "OpcUa_BinarySchema_ProgramDiagnostic2DataType_DictionaryFragment",
 	24039: "OpcUa_XMLSchema_ProgramDiagnostic2DataType",
 	24040: "OpcUa_XMLSchema_ProgramDiagnostic2DataType_DataTypeVersion",
 	24041: "OpcUa_XMLSchema_ProgramDiagnostic2DataType_DictionaryFragment",
+	24055: "Aliases_FindAliasVerbose_InputArguments",
+	24056: "Aliases_FindAliasVerbose_OutputArguments",
+	24058: "Aliases_AddAliasesToCategory_InputArguments",
+	24059: "Aliases_AddAliasesToCategory_OutputArguments",
+	24061: "Aliases_DeleteAliasesFromCategory_InputArguments",
+	24062: "Aliases_DeleteAliasesFromCategory_OutputArguments",
+	24064: "TagVariables_FindAliasVerbose_InputArguments",
+	24065: "TagVariables_FindAliasVerbose_OutputArguments",
+	24067: "TagVariables_AddAliasesToCategory_InputArguments",
+	24068: "TagVariables_AddAliasesToCategory_OutputArguments",
+	24070: "TagVariables_DeleteAliasesFromCategory_InputArguments",
+	24071: "TagVariables_DeleteAliasesFromCategory_OutputArguments",
+	24073: "Topics_FindAliasVerbose_InputArguments",
+	24074: "Topics_FindAliasVerbose_OutputArguments",
+	24076: "Topics_AddAliasesToCategory_InputArguments",
+	24077: "Topics_AddAliasesToCategory_OutputArguments",
+	24079: "Topics_DeleteAliasesFromCategory_InputArguments",
+	24080: "Topics_DeleteAliasesFromCategory_OutputArguments",
 	24083: "ServerType_ServerCapabilities_MaxMonitoredItems",
 	24084: "ServerType_ServerCapabilities_MaxSubscriptionsPerSession",
 	24085: "ServerType_ServerCapabilities_MaxSelectClauseParameters",
@@ -19426,6 +19549,10 @@ var nameVariable = map[uint32]string{
 	24207: "IPriorityMappingEntryType_PriorityLabel",
 	24208: "IPriorityMappingEntryType_PriorityValue_PCP",
 	24209: "IPriorityMappingEntryType_PriorityValue_DSCP",
+	24219: "IIetfBaseNetworkInterfaceType_Speed_InstrumentNumberRange",
+	24221: "IIetfBaseNetworkInterfaceType_Speed_EUNumberRange",
+	24223: "IIeeeBaseEthernetPortType_Speed_InstrumentNumberRange",
+	24225: "IIeeeBaseEthernetPortType_Speed_EUNumberRange",
 	24234: "IIeeeAutoNegotiationStatusType_NegotiationStatus",
 	24235: "Duplex_EnumValues",
 	24236: "InterfaceAdminStatus_EnumValues",
@@ -19437,9 +19564,11 @@ var nameVariable = map[uint32]string{
 	24242: "TsnListenerStatus_EnumValues",
 	24243: "OPCUANamespaceMetadata_NamespaceFile_MaxByteStringLength",
 	24244: "FileType_MaxByteStringLength",
+	24245: "IetfBaseNetworkInterfaceType_Speed_InstrumentNumberRange",
 	24246: "NamespaceMetadataType_NamespaceFile_MaxByteStringLength",
 	24247: "NamespacesType_NamespaceIDentifier_Placeholder_NamespaceFile_MaxByteStringLength",
 	24248: "FileDirectoryType_FileName_Placeholder_MaxByteStringLength",
+	24249: "IetfBaseNetworkInterfaceType_Speed_EUNumberRange",
 	24251: "CertificateGroupType_TrustList_MaxByteStringLength",
 	24252: "CertificateGroupFolderType_DefaultApplicationGroup_TrustList_MaxByteStringLength",
 	24253: "CertificateGroupFolderType_DefaultHttpsGroup_TrustList_MaxByteStringLength",
@@ -19492,6 +19621,43 @@ var nameVariable = map[uint32]string{
 	24333: "AlarmGroupType_AlarmConditionInstance_Placeholder_RemoveFromService2_InputArguments",
 	24335: "AlarmGroupType_AlarmConditionInstance_Placeholder_PlaceInService2_InputArguments",
 	24337: "AlarmGroupType_AlarmConditionInstance_Placeholder_Reset2_InputArguments",
+	24340: "OpcUa_BinarySchema_NumberRange",
+	24341: "OpcUa_BinarySchema_NumberRange_DataTypeVersion",
+	24342: "OpcUa_BinarySchema_NumberRange_DictionaryFragment",
+	24343: "OpcUa_BinarySchema_AliasNameVerboseDataType",
+	24344: "OpcUa_BinarySchema_AliasNameVerboseDataType_DataTypeVersion",
+	24345: "OpcUa_BinarySchema_AliasNameVerboseDataType_DictionaryFragment",
+	24346: "OpcUa_BinarySchema_AliasCategoryUpdateDataType",
+	24347: "OpcUa_BinarySchema_AliasCategoryUpdateDataType_DataTypeVersion",
+	24348: "OpcUa_BinarySchema_AliasCategoryUpdateDataType_DictionaryFragment",
+	24349: "OpcUa_BinarySchema_AliasUpdateDataType",
+	24350: "OpcUa_BinarySchema_AliasUpdateDataType_DataTypeVersion",
+	24351: "OpcUa_BinarySchema_AliasUpdateDataType_DictionaryFragment",
+	24356: "OpcUa_XMLSchema_NumberRange",
+	24357: "OpcUa_XMLSchema_NumberRange_DataTypeVersion",
+	24358: "OpcUa_XMLSchema_NumberRange_DictionaryFragment",
+	24359: "OpcUa_XMLSchema_AliasNameVerboseDataType",
+	24360: "OpcUa_XMLSchema_AliasNameVerboseDataType_DataTypeVersion",
+	24361: "OpcUa_XMLSchema_AliasNameVerboseDataType_DictionaryFragment",
+	24362: "OpcUa_XMLSchema_AliasCategoryUpdateDataType",
+	24363: "OpcUa_XMLSchema_AliasCategoryUpdateDataType_DataTypeVersion",
+	24364: "OpcUa_XMLSchema_AliasCategoryUpdateDataType_DictionaryFragment",
+	24365: "OpcUa_XMLSchema_AliasUpdateDataType",
+	24366: "OpcUa_XMLSchema_AliasUpdateDataType_DataTypeVersion",
+	24367: "OpcUa_XMLSchema_AliasUpdateDataType_DictionaryFragment",
+	24373: "LogObjectType_ReleaseContinuationPoint_InputArguments",
+	24375: "ReleaseContinuationPointMethodType_InputArguments",
+	24376: "BaseLogEventType_TraceContext",
+	24378: "ServerLog_ReleaseContinuationPoint_InputArguments",
+	24481: "OpcUa_BinarySchema_SignatureData",
+	24482: "OpcUa_BinarySchema_SignatureData_DataTypeVersion",
+	24495: "OpcUa_BinarySchema_SignatureData_DictionaryFragment",
+	24496: "OpcUa_XMLSchema_SignatureData",
+	24497: "OpcUa_XMLSchema_SignatureData_DataTypeVersion",
+	24498: "OpcUa_XMLSchema_SignatureData_DictionaryFragment",
+	24499: "AliasUpdateDataType_DataSetClassID",
+	24500: "AliasUpdateDataType_DataSetMetaData",
+	24501: "FixedSizeArray",
 	24519: "CertificateGroupType_CertificateExpired_Suppress2_InputArguments",
 	24521: "CertificateGroupType_CertificateExpired_Unsuppress2_InputArguments",
 	24523: "CertificateGroupType_CertificateExpired_RemoveFromService2_InputArguments",

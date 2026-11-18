@@ -1099,10 +1099,28 @@ const (
 	SubscribedDataSetFolderType_RemoveDataSetFolder                                                                                                          = 23819
 	AddSubscribedDataSetMethodType                                                                                                                           = 23821
 	RemoveSubscribedDataSetMethodType                                                                                                                        = 23824
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_FindAliasVerbose                                                                                = 23930
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_AddAliasesToCategory                                                                            = 23936
+	AliasNameCategoryType_SubAliasNameCategories_Placeholder_DeleteAliasesFromCategory                                                                       = 23960
+	AliasNameCategoryType_FindAliasVerbose                                                                                                                   = 23963
+	AliasNameCategoryType_AddAliasesToCategory                                                                                                               = 23972
+	AliasNameCategoryType_DeleteAliasesFromCategory                                                                                                          = 23975
+	FindAliasVerboseMethodType                                                                                                                               = 24003
 	PublishSubscribeType_SubscribedDataSets_AddSubscribedDataSet                                                                                             = 24004
 	PublishSubscribeType_SubscribedDataSets_RemoveSubscribedDataSet                                                                                          = 24007
 	PublishSubscribe_SubscribedDataSets_AddSubscribedDataSet                                                                                                 = 24010
 	PublishSubscribe_SubscribedDataSets_RemoveSubscribedDataSet                                                                                              = 24013
+	AddAliasesToCategoryMethodType                                                                                                                           = 24025
+	DeleteAliasesFromCategoryMethodType                                                                                                                      = 24028
+	Aliases_FindAliasVerbose                                                                                                                                 = 24054
+	Aliases_AddAliasesToCategory                                                                                                                             = 24057
+	Aliases_DeleteAliasesFromCategory                                                                                                                        = 24060
+	TagVariables_FindAliasVerbose                                                                                                                            = 24063
+	TagVariables_AddAliasesToCategory                                                                                                                        = 24066
+	TagVariables_DeleteAliasesFromCategory                                                                                                                   = 24069
+	Topics_FindAliasVerbose                                                                                                                                  = 24072
+	Topics_AddAliasesToCategory                                                                                                                              = 24075
+	Topics_DeleteAliasesFromCategory                                                                                                                         = 24078
 	UserManagementType_AddUser                                                                                                                               = 24269
 	UserManagementType_ModifyUser                                                                                                                            = 24271
 	UserManagementType_RemoveUser                                                                                                                            = 24273
@@ -1128,6 +1146,9 @@ const (
 	AlarmGroupType_AlarmConditionInstance_Placeholder_RemoveFromService2                                                                                     = 24332
 	AlarmGroupType_AlarmConditionInstance_Placeholder_PlaceInService2                                                                                        = 24334
 	AlarmGroupType_AlarmConditionInstance_Placeholder_Reset2                                                                                                 = 24336
+	LogObjectType_ReleaseContinuationPoint                                                                                                                   = 24372
+	ReleaseContinuationPointMethodType                                                                                                                       = 24374
+	ServerLog_ReleaseContinuationPoint                                                                                                                       = 24377
 	CertificateGroupType_CertificateExpired_Suppress2                                                                                                        = 24518
 	CertificateGroupType_CertificateExpired_Unsuppress2                                                                                                      = 24520
 	CertificateGroupType_CertificateExpired_RemoveFromService2                                                                                               = 24522
@@ -2712,10 +2733,28 @@ var nameMethod = map[uint32]string{
 	23819: "SubscribedDataSetFolderType_RemoveDataSetFolder",
 	23821: "AddSubscribedDataSetMethodType",
 	23824: "RemoveSubscribedDataSetMethodType",
+	23930: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_FindAliasVerbose",
+	23936: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_AddAliasesToCategory",
+	23960: "AliasNameCategoryType_SubAliasNameCategories_Placeholder_DeleteAliasesFromCategory",
+	23963: "AliasNameCategoryType_FindAliasVerbose",
+	23972: "AliasNameCategoryType_AddAliasesToCategory",
+	23975: "AliasNameCategoryType_DeleteAliasesFromCategory",
+	24003: "FindAliasVerboseMethodType",
 	24004: "PublishSubscribeType_SubscribedDataSets_AddSubscribedDataSet",
 	24007: "PublishSubscribeType_SubscribedDataSets_RemoveSubscribedDataSet",
 	24010: "PublishSubscribe_SubscribedDataSets_AddSubscribedDataSet",
 	24013: "PublishSubscribe_SubscribedDataSets_RemoveSubscribedDataSet",
+	24025: "AddAliasesToCategoryMethodType",
+	24028: "DeleteAliasesFromCategoryMethodType",
+	24054: "Aliases_FindAliasVerbose",
+	24057: "Aliases_AddAliasesToCategory",
+	24060: "Aliases_DeleteAliasesFromCategory",
+	24063: "TagVariables_FindAliasVerbose",
+	24066: "TagVariables_AddAliasesToCategory",
+	24069: "TagVariables_DeleteAliasesFromCategory",
+	24072: "Topics_FindAliasVerbose",
+	24075: "Topics_AddAliasesToCategory",
+	24078: "Topics_DeleteAliasesFromCategory",
 	24269: "UserManagementType_AddUser",
 	24271: "UserManagementType_ModifyUser",
 	24273: "UserManagementType_RemoveUser",
@@ -2741,6 +2780,9 @@ var nameMethod = map[uint32]string{
 	24332: "AlarmGroupType_AlarmConditionInstance_Placeholder_RemoveFromService2",
 	24334: "AlarmGroupType_AlarmConditionInstance_Placeholder_PlaceInService2",
 	24336: "AlarmGroupType_AlarmConditionInstance_Placeholder_Reset2",
+	24372: "LogObjectType_ReleaseContinuationPoint",
+	24374: "ReleaseContinuationPointMethodType",
+	24377: "ServerLog_ReleaseContinuationPoint",
 	24518: "CertificateGroupType_CertificateExpired_Suppress2",
 	24520: "CertificateGroupType_CertificateExpired_Unsuppress2",
 	24522: "CertificateGroupType_CertificateExpired_RemoveFromService2",
