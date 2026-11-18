@@ -3,6 +3,8 @@ package server
 import (
 	"bytes"
 	"context"
+	"encoding/xml"
+	"fmt"
 	"log/slog"
 	"testing"
 
@@ -137,6 +139,55 @@ func TestImportNodeSetSkipsDeprecatedNodesByDefault(t *testing.T) {
 		target := ref.TargetNodeID()
 		return target != nil && target.NodeID != nil && target.NodeID.Equal(ua.NewNumericNodeID(1, 3101))
 	}))
+}
+
+func TestImportNodeSetSkipsDesignToolOnlyNodes(t *testing.T) {
+	t.Parallel()
+
+	for _, importDeprecated := range []bool{false, true} {
+		t.Run(fmt.Sprintf("importDeprecated=%t", importDeprecated), func(t *testing.T) {
+			t.Parallel()
+
+			srv := New(t.Context()).(*serverImpl)
+			srv.importDeprecatedNodeSetNodes = importDeprecated
+			var nodes schema.UANodeSet
+			require.NoError(t, xml.Unmarshal([]byte(`
+<UANodeSet>
+  <NamespaceUris><Uri>urn:test:design-only</Uri></NamespaceUris>
+  <Aliases><Alias Alias="DesignOnly">ns=1;i=3202</Alias></Aliases>
+  <UAObject NodeId="ns=1;i=3200" BrowseName="1:Default">
+    <References>
+      <Reference ReferenceType="Organizes">ns=1;i=3202</Reference>
+      <Reference ReferenceType="Organizes">ns=1;i=3203</Reference>
+    </References>
+  </UAObject>
+  <UAObject NodeId="ns=1;i=3201" BrowseName="1:ExplicitFalse" DesignToolOnly="false" />
+  <UAObject NodeId="ns=1;i=3202" BrowseName="1:DesignOnly" DesignToolOnly="true" />
+  <UAObject NodeId="ns=1;i=3203" BrowseName="1:DesignOnlyDeprecated" DesignToolOnly="true" ReleaseStatus="Deprecated" />
+  <UAObject NodeId="ns=1;i=3204" BrowseName="1:Deprecated" ReleaseStatus="Deprecated" />
+</UANodeSet>`), &nodes))
+
+			var out bytes.Buffer
+			ctx := ualog.New(t.Context(), ualog.WithHandler(slog.NewTextHandler(&out, &slog.HandlerOptions{
+				Level: slog.LevelWarn,
+			})))
+			require.NoError(t, srv.ImportNodeSet(ctx, &nodes))
+
+			current := srv.Node(ua.NewNumericNodeID(1, 3200))
+			require.NotNil(t, current)
+			assert.NotNil(t, srv.Node(ua.NewNumericNodeID(1, 3201)))
+			assert.Nil(t, srv.Node(ua.NewNumericNodeID(1, 3202)))
+			assert.Nil(t, srv.Node(ua.NewNumericNodeID(1, 3203)))
+			assert.Equal(t, importDeprecated, srv.Node(ua.NewNumericNodeID(1, 3204)) != nil)
+			assert.False(t, current.References().Contains(func(ref types.ReferenceWrapper) bool {
+				target := ref.TargetNodeID()
+				return target != nil && target.NodeID != nil &&
+					(target.NodeID.Equal(ua.NewNumericNodeID(1, 3202)) || target.NodeID.Equal(ua.NewNumericNodeID(1, 3203)))
+			}))
+			assert.NotContains(t, out.String(), "failed to load alias")
+			assert.NotContains(t, out.String(), "unable to add reference to node")
+		})
+	}
 }
 
 func TestImportNodeSetPreservesObjectEventNotifier(t *testing.T) {

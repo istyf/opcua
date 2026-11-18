@@ -48,7 +48,7 @@ func visitNodeSetNodes(nodes *schema.UANodeSet, visit func(*schema.UANode)) {
 }
 
 func (s *serverImpl) shouldImportNodeSetNode(n *schema.UANode) bool {
-	if n == nil {
+	if n == nil || n.DesignToolOnlyAttr {
 		return false
 	}
 	if s.importDeprecatedNodeSetNodes {
@@ -69,6 +69,7 @@ func (s *serverImpl) shouldImportNodeSetNode(n *schema.UANode) bool {
 // The importer intentionally does not populate the legacy Definition property;
 // the supported metadata surface is the DataTypeDefinition attribute. By
 // default, NodeSet nodes marked ReleaseStatus="Deprecated" are skipped.
+// Nodes marked DesignToolOnly="true" are always skipped.
 func (s *serverImpl) ImportNodeSet(ctx context.Context, nodes *schema.UANodeSet) error {
 	idLookup, err := s.namespacesImportNodeSet(nodes)
 	if err != nil {

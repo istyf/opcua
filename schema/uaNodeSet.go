@@ -223,6 +223,9 @@ type UANode struct {
 	References             *ListOfReferences      `xml:"References"`
 	RolePermissions        *ListOfRolePermissions `xml:"RolePermissions"`
 	Extensions             *ListOfExtensions      `xml:"Extensions"`
+
+	// DesignToolOnlyAttr marks nodes that must not be materialized in an address space.
+	DesignToolOnlyAttr bool `xml:"DesignToolOnly,attr,omitempty"` // EDIT: support design-only NodeSet nodes; absent means false.
 }
 
 // UAInstance ...
