@@ -6,8 +6,10 @@ package opcua
 
 import (
 	"context"
+	"math"
 	"strings"
 
+	"github.com/gopcua/opcua/errors"
 	"github.com/gopcua/opcua/id"
 	"github.com/gopcua/opcua/ua"
 )
@@ -222,7 +224,8 @@ func (n *Node) browseNext(ctx context.Context, results []*ua.BrowseResult) ([]*u
 	return refs, nil
 }
 
-// TranslateBrowsePathsToNodeIDs translates an array of browseName segments to NodeIDs.
+// TranslateBrowsePathsToNodeIDs translates browse name segments from this node.
+// It returns the first target's NodeID if that target is fully resolved and local.
 func (n *Node) TranslateBrowsePathsToNodeIDs(ctx context.Context, pathNames []*ua.QualifiedName) (*ua.NodeID, error) {
 	req := ua.TranslateBrowsePathsToNodeIDsRequest{
 		BrowsePaths: []*ua.BrowsePath{
@@ -246,27 +249,61 @@ func (n *Node) TranslateBrowsePathsToNodeIDs(ctx context.Context, pathNames []*u
 
 	var nodeID *ua.NodeID
 	err := n.c.Send(ctx, &req, func(i ua.Response) error {
-		if resp, ok := i.(*ua.TranslateBrowsePathsToNodeIDsResponse); ok {
-			if len(resp.Results) == 0 {
-				return ua.StatusBadUnexpectedError
-			}
-
-			if resp.Results[0].StatusCode != ua.StatusOK {
-				return resp.Results[0].StatusCode
-			}
-
-			if len(resp.Results[0].Targets) == 0 {
-				return ua.StatusBadUnexpectedError
-			}
-			nodeID = resp.Results[0].Targets[0].TargetID.NodeID
-			return nil
+		resp, ok := i.(*ua.TranslateBrowsePathsToNodeIDsResponse)
+		if !ok || resp == nil || len(resp.Results) == 0 || resp.Results[0] == nil {
+			return ua.StatusBadUnexpectedError
 		}
-		return ua.StatusBadUnexpectedError
+		result := resp.Results[0]
+		if result.StatusCode != ua.StatusOK {
+			return result.StatusCode
+		}
+		if len(result.Targets) == 0 || result.Targets[0] == nil {
+			return errors.Errorf("translate browse path: missing first target: %w", ua.StatusBadUnexpectedError)
+		}
+		target := result.Targets[0]
+		if target.RemainingPathIndex != math.MaxUint32 {
+			return errors.Errorf("translate browse path: first target is partially resolved (remaining path index %d)", target.RemainingPathIndex)
+		}
+		if target.TargetID == nil || target.TargetID.NodeID == nil {
+			return errors.New("translate browse path: missing target NodeID")
+		}
+		targetID := target.TargetID
+		if targetID.ServerIndex != 0 {
+			return errors.Errorf("translate browse path: first target is on a remote server (server index %d)", targetID.ServerIndex)
+		}
+		if targetID.NamespaceURI != "" || targetID.NodeID.URIFlag() {
+			return errors.New("translate browse path: first target specifies a namespace URI instead of a namespace index")
+		}
+		if !usableLocalBrowsePathNodeID(targetID.NodeID) {
+			return errors.New("translate browse path: first target has an invalid or null NodeID")
+		}
+		nodeID = targetID.NodeID
+		return nil
 	})
 	return nodeID, err
 }
 
-// TranslateBrowsePathInNamespaceToNodeID translates a browseName to a NodeID within the same namespace.
+func usableLocalBrowsePathNodeID(nodeID *ua.NodeID) bool {
+	if nodeID.EncodingMask() != nodeID.Type() {
+		return false
+	}
+	// Part 3 §8.2.4 defines null forms for each identifier type in namespace zero.
+	switch nodeID.Type() {
+	case ua.NodeIDTypeTwoByte, ua.NodeIDTypeFourByte, ua.NodeIDTypeNumeric:
+		return nodeID.Namespace() != 0 || nodeID.IntID() != 0
+	case ua.NodeIDTypeString, ua.NodeIDTypeByteString:
+		return nodeID.Namespace() != 0 || nodeID.StringID() != ""
+	case ua.NodeIDTypeGUID:
+		guid := nodeID.StringID()
+		return guid != "" && (nodeID.Namespace() != 0 || guid != "00000000-0000-0000-0000-000000000000")
+	default:
+		return false
+	}
+}
+
+// TranslateBrowsePathInNamespaceToNodeID translates a dot-separated browse path
+// whose segments share a namespace. It applies the same first-target checks as
+// TranslateBrowsePathsToNodeIDs.
 func (n *Node) TranslateBrowsePathInNamespaceToNodeID(ctx context.Context, ns uint16, browsePath string) (*ua.NodeID, error) {
 	segments := strings.Split(browsePath, ".")
 	var names []*ua.QualifiedName
