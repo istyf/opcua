@@ -19,6 +19,49 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestSecurityFromEndpointNonePreservesUsernameSecurity(t *testing.T) {
+	cfg, err := ApplyConfig(AuthUsername("operator", "password"))
+	require.NoError(t, err)
+	cfg.sechan.Thumbprint = mustThumbprint(t, certDER)
+
+	policy := &ua.UserTokenPolicy{
+		PolicyID:          "encrypted-username",
+		TokenType:         ua.UserTokenTypeUserName,
+		SecurityPolicyURI: ua.SecurityPolicyURIBasic256Sha256,
+	}
+	err = SecurityFromEndpoint(&ua.EndpointDescription{
+		SecurityPolicyURI:  ua.SecurityPolicyURINone,
+		SecurityMode:       ua.MessageSecurityModeNone,
+		ServerCertificate:  certDER,
+		UserIdentityTokens: []*ua.UserTokenPolicy{policy},
+	}, policy.TokenType)(cfg)
+	require.NoError(t, err)
+	require.Nil(t, cfg.sechan.Thumbprint)
+	require.Equal(t, certDER, cfg.sechan.RemoteCertificate)
+	require.Equal(t, policy.SecurityPolicyURI, cfg.session.AuthPolicyURI)
+	require.Equal(t, &ua.UserNameIdentityToken{PolicyID: policy.PolicyID, UserName: "operator"}, cfg.session.UserIdentityToken)
+	require.Equal(t, "password", cfg.session.AuthPassword)
+}
+
+func TestSecurityFromEndpointSecuredRequiresCertificate(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		cert []byte
+	}{
+		{name: "missing"},
+		{name: "invalid", cert: []byte("invalid certificate")},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ApplyConfig(SecurityFromEndpoint(&ua.EndpointDescription{
+				SecurityPolicyURI: ua.SecurityPolicyURIBasic256Sha256,
+				SecurityMode:      ua.MessageSecurityModeSignAndEncrypt,
+				ServerCertificate: tt.cert,
+			}, ua.UserTokenTypeAnonymous))
+			require.EqualError(t, err, "opcua: failed to parse certificate")
+		})
+	}
+}
+
 // test certificate generated with
 // go run ~/sdk/gotip/src/crypto/tls/generate_cert.go -rsa-bits 1024 -host localhost
 // expires Jun  5 20:10:13 2020 GMT

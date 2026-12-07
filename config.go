@@ -347,18 +347,24 @@ func setCertificate(cert []byte, cfg *Config) error {
 	return nil
 }
 
-// SecurityFromEndpoint sets the server-related security parameters from
-// a chosen endpoint (received from GetEndpoints())
+// SecurityFromEndpoint sets channel security and selects the user token policy
+// from an endpoint returned by GetEndpoints. When both the channel policy and
+// mode are None, it clears the channel thumbprint and retains any server
+// certificate supplied for user authentication.
 func SecurityFromEndpoint(ep *ua.EndpointDescription, authType ua.UserTokenType) Option {
 	return func(cfg *Config) error {
 		cfg.sechan.SecurityPolicyURI = ep.SecurityPolicyURI
 		cfg.sechan.SecurityMode = ep.SecurityMode
 		cfg.sechan.RemoteCertificate = ep.ServerCertificate
-		thumbprint, err := uapolicy.Thumbprint(ep.ServerCertificate)
-		if err != nil {
-			return err
+		if ep.SecurityPolicyURI == ua.SecurityPolicyURINone && ep.SecurityMode == ua.MessageSecurityModeNone {
+			cfg.sechan.Thumbprint = nil
+		} else {
+			thumbprint, err := uapolicy.Thumbprint(ep.ServerCertificate)
+			if err != nil {
+				return err
+			}
+			cfg.sechan.Thumbprint = thumbprint
 		}
-		cfg.sechan.Thumbprint = thumbprint
 
 		for _, t := range ep.UserIdentityTokens {
 			if t.TokenType != authType {
