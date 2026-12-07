@@ -5,6 +5,7 @@ import (
 	"crypto/rsa"
 	"errors"
 	"iter"
+	"math"
 	"slices"
 	"testing"
 	"time"
@@ -865,6 +866,231 @@ func TestSuitableReferenceNodeClassMask(t *testing.T) {
 	}
 }
 
+func TestTranslateBrowsePathsToNodeIDsMatchesQualifiedNamesAtEachHop(t *testing.T) {
+	backend := newViewTestBackend()
+	start := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	wrongObject := addBrowsePathNode(backend, 1, 2, "Identification", ua.NodeClassObject)
+	identification := addBrowsePathNode(backend, 2, 1, "Identification", ua.NodeClassObject)
+	wrongVariable := addBrowsePathNode(backend, 2, 2, "SerialNumber", ua.NodeClassVariable)
+	serialNumber := addBrowsePathNode(backend, 3, 1, "SerialNumber", ua.NodeClassVariable)
+	otherSerialNumber := addBrowsePathNode(backend, 3, 2, "SerialNumber", ua.NodeClassVariable)
+	linkBrowsePathNodes(start, wrongObject, id.HasComponent)
+	linkBrowsePathNodes(start, identification, id.HasComponent)
+	linkBrowsePathNodes(identification, wrongVariable, id.HasProperty)
+	linkBrowsePathNodes(identification, serialNumber, id.HasProperty)
+	linkBrowsePathNodes(wrongObject, otherSerialNumber, id.HasProperty)
+
+	result := translateBrowsePaths(t, backend, browsePath(start.ID(),
+		browsePathElement(id.HasComponent, 2, "Identification"),
+		browsePathElement(id.HasProperty, 3, "SerialNumber"),
+	))[0]
+	require.Equal(t, ua.StatusOK, result.StatusCode)
+	require.Equal(t, []*ua.BrowsePathTarget{completeBrowsePathTarget(serialNumber.ID())}, result.Targets)
+}
+
+func TestTranslateBrowsePathsToNodeIDsReturnsNoMatchForMissingSecondHop(t *testing.T) {
+	backend := newViewTestBackend()
+	start := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	identification := addBrowsePathNode(backend, 1, 2, "Identification", ua.NodeClassObject)
+	serialNumber := addBrowsePathNode(backend, 1, 3, "SerialNumber", ua.NodeClassVariable)
+	linkBrowsePathNodes(start, identification, id.HasComponent)
+	linkBrowsePathNodes(start, serialNumber, id.HasProperty)
+
+	result := translateBrowsePaths(t, backend, browsePath(start.ID(),
+		browsePathElement(id.HasComponent, 1, "Identification"),
+		browsePathElement(id.HasProperty, 1, "SerialNumber"),
+	))[0]
+	require.Equal(t, ua.StatusBadNoMatch, result.StatusCode)
+	require.Empty(t, result.Targets)
+}
+
+func TestTranslateBrowsePathsToNodeIDsIncludesReferenceSubtypesWhenRequested(t *testing.T) {
+	backend := newViewTestBackend()
+	backend.namespaces[0] = &viewTestNamespace{nodeFn: backend.Node}
+	hierarchical := addBrowsePathNode(backend, 0, id.HierarchicalReferences, "HierarchicalReferences", ua.NodeClassReferenceType)
+	hasChild := addBrowsePathNode(backend, 0, id.HasChild, "HasChild", ua.NodeClassReferenceType)
+	aggregates := addBrowsePathNode(backend, 0, id.Aggregates, "Aggregates", ua.NodeClassReferenceType)
+	hasComponent := addBrowsePathNode(backend, 0, id.HasComponent, "HasComponent", ua.NodeClassReferenceType)
+	linkBrowsePathNodes(hierarchical, hasChild, id.HasSubtype)
+	linkBrowsePathNodes(hasChild, aggregates, id.HasSubtype)
+	linkBrowsePathNodes(aggregates, hasComponent, id.HasSubtype)
+	start := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	identification := addBrowsePathNode(backend, 1, 2, "Identification", ua.NodeClassObject)
+	linkBrowsePathNodes(start, identification, id.HasComponent)
+
+	withSubtypes := browsePathElement(id.HierarchicalReferences, 1, "Identification")
+	withSubtypes.IncludeSubtypes = true
+	results := translateBrowsePaths(t, backend,
+		browsePath(start.ID(), withSubtypes),
+		browsePath(start.ID(), browsePathElement(id.HierarchicalReferences, 1, "Identification")),
+	)
+	require.Equal(t, ua.StatusOK, results[0].StatusCode)
+	require.Equal(t, []*ua.BrowsePathTarget{completeBrowsePathTarget(identification.ID())}, results[0].Targets)
+	require.Equal(t, ua.StatusBadNoMatch, results[1].StatusCode)
+	require.Empty(t, results[1].Targets)
+}
+
+func TestTranslateBrowsePathsToNodeIDsReturnsAllReachableLeaves(t *testing.T) {
+	backend := newViewTestBackend()
+	start := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	deadEnd := addBrowsePathNode(backend, 1, 2, "Identification", ua.NodeClassObject)
+	firstBranch := addBrowsePathNode(backend, 1, 3, "Identification", ua.NodeClassObject)
+	secondBranch := addBrowsePathNode(backend, 1, 4, "Identification", ua.NodeClassObject)
+	firstLeaf := addBrowsePathNode(backend, 1, 5, "SerialNumber", ua.NodeClassVariable)
+	secondLeaf := addBrowsePathNode(backend, 1, 6, "SerialNumber", ua.NodeClassVariable)
+	linkBrowsePathNodes(start, deadEnd, id.HasComponent)
+	linkBrowsePathNodes(start, firstBranch, id.HasComponent)
+	linkBrowsePathNodes(start, secondBranch, id.HasComponent)
+	linkBrowsePathNodes(firstBranch, firstLeaf, id.HasProperty)
+	linkBrowsePathNodes(secondBranch, firstLeaf, id.HasProperty)
+	linkBrowsePathNodes(secondBranch, secondLeaf, id.HasProperty)
+
+	result := translateBrowsePaths(t, backend, browsePath(start.ID(),
+		browsePathElement(id.HasComponent, 1, "Identification"),
+		browsePathElement(id.HasProperty, 1, "SerialNumber"),
+	))[0]
+	require.Equal(t, ua.StatusOK, result.StatusCode)
+	require.ElementsMatch(t, []*ua.BrowsePathTarget{
+		completeBrowsePathTarget(firstLeaf.ID()), completeBrowsePathTarget(secondLeaf.ID()),
+	}, result.Targets)
+}
+
+func TestTranslateBrowsePathsToNodeIDsReturnsUnknownStartingNodeInRequestOrder(t *testing.T) {
+	backend := newViewTestBackend()
+	start := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	identification := addBrowsePathNode(backend, 1, 2, "Identification", ua.NodeClassObject)
+	linkBrowsePathNodes(start, identification, id.HasComponent)
+	element := browsePathElement(id.HasComponent, 1, "Identification")
+
+	results := translateBrowsePaths(t, backend,
+		browsePath(ua.NewNumericNodeID(1, 99), element),
+		browsePath(start.ID(), element),
+	)
+	require.Equal(t, ua.StatusBadNodeIDUnknown, results[0].StatusCode)
+	require.Empty(t, results[0].Targets)
+	require.Equal(t, ua.StatusOK, results[1].StatusCode)
+	require.Equal(t, []*ua.BrowsePathTarget{completeBrowsePathTarget(identification.ID())}, results[1].Targets)
+}
+
+func TestTranslateBrowsePathsToNodeIDsHonorsInverseWithUnspecifiedReferenceType(t *testing.T) {
+	backend := newViewTestBackend()
+	parent := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	start := addBrowsePathNode(backend, 1, 2, "Identification", ua.NodeClassObject)
+	child := addBrowsePathNode(backend, 1, 3, "Device", ua.NodeClassObject)
+	linkBrowsePathNodes(parent, start, id.HasComponent)
+	linkBrowsePathNodes(start, child, id.HasComponent)
+
+	results := translateBrowsePaths(t, backend,
+		browsePath(start.ID(), &ua.RelativePathElement{IsInverse: true, TargetName: parent.BrowseName()}),
+		browsePath(start.ID(), browsePathElement(0, 1, "Device")),
+	)
+	require.Equal(t, ua.StatusOK, results[0].StatusCode)
+	require.Equal(t, []*ua.BrowsePathTarget{completeBrowsePathTarget(parent.ID())}, results[0].Targets)
+	require.Equal(t, ua.StatusOK, results[1].StatusCode)
+	require.Equal(t, []*ua.BrowsePathTarget{completeBrowsePathTarget(child.ID())}, results[1].Targets)
+}
+
+func TestTranslateBrowsePathsToNodeIDsReturnsFirstUnprocessedRemoteHop(t *testing.T) {
+	backend := newViewTestBackend()
+	start := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	identification := addBrowsePathNode(backend, 1, 2, "Identification", ua.NodeClassObject)
+	serialNumber := addBrowsePathNode(backend, 1, 3, "SerialNumber", ua.NodeClassVariable)
+	linkBrowsePathNodes(start, identification, id.HasComponent)
+	linkBrowsePathNodes(identification, serialNumber, id.HasProperty)
+	remoteID := ua.NewExpandedNodeID(ua.NewNumericNodeID(1, 3), "urn:remote", 1)
+	identification.addBrowsePathReference(viewTestRemoteReference{
+		viewTestReference: viewTestReference{refType: ua.NewNumericNodeID(0, id.HasProperty), isForward: true},
+		targetID:          remoteID,
+	})
+
+	result := translateBrowsePaths(t, backend, browsePath(start.ID(),
+		browsePathElement(id.HasComponent, 1, "Identification"),
+		browsePathElement(id.HasProperty, 1, "SerialNumber"),
+	))[0]
+	require.Equal(t, ua.StatusUncertainReferenceOutOfServer, result.StatusCode)
+	require.ElementsMatch(t, []*ua.BrowsePathTarget{
+		completeBrowsePathTarget(serialNumber.ID()),
+		{TargetID: remoteID, RemainingPathIndex: 1},
+	}, result.Targets)
+}
+
+func TestTranslateBrowsePathsToNodeIDsRejectsEmptyPathsAndMissingTargetName(t *testing.T) {
+	backend := newViewTestBackend()
+	start := addBrowsePathNode(backend, 1, 1, "Device", ua.NodeClassObject)
+	service := NewViewService(backend)
+	_, err := service.TranslateBrowsePathsToNodeIDs(t.Context(), nil, &ua.TranslateBrowsePathsToNodeIDsRequest{
+		RequestHeader: &ua.RequestHeader{},
+	}, 1)
+	require.ErrorIs(t, err, ua.StatusBadNothingToDo)
+
+	results := translateBrowsePaths(t, backend,
+		browsePath(nil, browsePathElement(id.HasComponent, 1, "Identification")),
+		browsePath(start.ID()),
+		browsePath(start.ID(), browsePathElement(id.HasComponent, 1, "Identification"), &ua.RelativePathElement{}),
+	)
+	require.Equal(t, ua.StatusBadNodeIDInvalid, results[0].StatusCode)
+	require.Equal(t, ua.StatusBadNothingToDo, results[1].StatusCode)
+	require.Equal(t, ua.StatusBadBrowseNameInvalid, results[2].StatusCode)
+}
+
+func translateBrowsePaths(t *testing.T, backend *viewTestBackend, paths ...*ua.BrowsePath) []*ua.BrowsePathResult {
+	t.Helper()
+
+	NewViewService(backend)
+	handler := backend.handlers[id.TranslateBrowsePathsToNodeIDsRequest_Encoding_DefaultBinary]
+	resp, err := handler(t.Context(), nil, &ua.TranslateBrowsePathsToNodeIDsRequest{
+		RequestHeader: &ua.RequestHeader{RequestHandle: 42},
+		BrowsePaths:   paths,
+	}, 1)
+	require.NoError(t, err)
+	result, ok := resp.(*ua.TranslateBrowsePathsToNodeIDsResponse)
+	require.True(t, ok, "expected TranslateBrowsePathsToNodeIDsResponse, got %T", resp)
+	require.Equal(t, uint32(42), result.ResponseHeader.RequestHandle)
+	require.Equal(t, ua.StatusOK, result.ResponseHeader.ServiceResult)
+	require.Len(t, result.Results, len(paths))
+	for i, path := range result.Results {
+		require.NotNil(t, path, "missing result for path %d", i)
+	}
+	encoded, err := ua.Encode(result)
+	require.NoError(t, err)
+	var decoded ua.TranslateBrowsePathsToNodeIDsResponse
+	n, err := ua.Decode(encoded, &decoded)
+	require.NoError(t, err)
+	require.Len(t, encoded, n)
+	return decoded.Results
+}
+
+func addBrowsePathNode(backend *viewTestBackend, ns uint16, number uint32, name string, class ua.NodeClass) *viewTestNode {
+	n := &viewTestNode{
+		id:        ua.NewNumericNodeID(ns, number),
+		nodeClass: class,
+		name:      &ua.QualifiedName{NamespaceIndex: ns, Name: name},
+	}
+	backend.nodes[n.ID().String()] = n
+	return n
+}
+
+func linkBrowsePathNodes(source, target *viewTestNode, refType uint32) {
+	ref := ua.NewNumericNodeID(0, refType)
+	source.addBrowsePathReference(viewTestReference{refType: ref, isForward: true, targetNode: target})
+	target.addBrowsePathReference(viewTestReference{refType: ref, isForward: false, targetNode: source})
+}
+
+func browsePath(start *ua.NodeID, elements ...*ua.RelativePathElement) *ua.BrowsePath {
+	return &ua.BrowsePath{StartingNode: start, RelativePath: &ua.RelativePath{Elements: elements}}
+}
+
+func browsePathElement(refType uint32, ns uint16, name string) *ua.RelativePathElement {
+	return &ua.RelativePathElement{
+		ReferenceTypeID: ua.NewNumericNodeID(0, refType),
+		TargetName:      &ua.QualifiedName{NamespaceIndex: ns, Name: name},
+	}
+}
+
+func completeBrowsePathTarget(nodeID *ua.NodeID) *ua.BrowsePathTarget {
+	return &ua.BrowsePathTarget{TargetID: &ua.ExpandedNodeID{NodeID: nodeID}, RemainingPathIndex: math.MaxUint32}
+}
+
 type viewTestBackend struct {
 	handlers   map[int]Handler
 	namespaces map[int]types.NameSpace
@@ -953,11 +1179,17 @@ type viewTestNode struct {
 	id        *ua.NodeID
 	nodeClass ua.NodeClass
 	refs      types.ReferenceCollection
+	name      *ua.QualifiedName
 }
 
 func (n viewTestNode) ID() *ua.NodeID { return n.id }
 
-func (n viewTestNode) BrowseName() *ua.QualifiedName { return &ua.QualifiedName{Name: n.id.String()} }
+func (n viewTestNode) BrowseName() *ua.QualifiedName {
+	if n.name != nil {
+		return n.name
+	}
+	return &ua.QualifiedName{Name: n.id.String()}
+}
 
 func (n viewTestNode) DisplayName(context.Context) *ua.LocalizedText {
 	return ua.NewLocalizedText(n.id.String())
@@ -973,6 +1205,12 @@ func (n viewTestNode) NodeClass() ua.NodeClass {
 func (n viewTestNode) AddComponent(types.Node) types.Node { return nil }
 
 func (n viewTestNode) AddComponents(...types.Node) types.Node { return nil }
+
+func (n *viewTestNode) addBrowsePathReference(ref types.ReferenceWrapper) {
+	refs, _ := n.refs.(viewTestReferences)
+	refs.items = append(refs.items, ref)
+	n.refs = refs
+}
 
 func (n viewTestNode) AddRef(types.ReferenceWrapper) {}
 
@@ -1029,6 +1267,13 @@ func (r viewTestReference) Copy(context.Context) *ua.ReferenceDescription {
 		NodeClass:       r.targetNode.NodeClass(),
 	}
 }
+
+type viewTestRemoteReference struct {
+	viewTestReference
+	targetID *ua.ExpandedNodeID
+}
+
+func (r viewTestRemoteReference) TargetNodeID() *ua.ExpandedNodeID { return r.targetID }
 
 type viewTestReferences struct {
 	items []types.ReferenceWrapper

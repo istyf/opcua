@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"strconv"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -405,7 +404,7 @@ func referenceTypeHasSubtype(srv types.Server, requested, candidate *ua.NodeID) 
 	return false
 }
 
-func getSubtypeRefs(srv types.Server, nid *ua.NodeID, visited map[string]struct{}) []*ua.NodeID {
+func getSubtypeRefs(srv NamespaceProvider, nid *ua.NodeID, visited map[string]struct{}) []*ua.NodeID {
 	ns, err := srv.Namespace(int(nid.Namespace()))
 	if err != nil {
 		return nil
@@ -433,9 +432,12 @@ func getSubtypeRefs(srv types.Server, nid *ua.NodeID, visited map[string]struct{
 	for ref := range refsCollection.Find(func(r types.ReferenceWrapper) bool {
 		return r.IsReferenceType(id.HasSubtype) && r.IsForward()
 	}) {
-		target := ref.TargetNodeID().NodeID
-		refs = append(refs, target)
-		refs = append(refs, getSubtypeRefs(srv, target, visited)...)
+		target := ref.TargetNodeID()
+		if target == nil || target.NodeID == nil || target.ServerIndex != 0 {
+			continue
+		}
+		refs = append(refs, target.NodeID)
+		refs = append(refs, getSubtypeRefs(srv, target.NodeID, visited)...)
 	}
 
 	return refs
@@ -474,8 +476,12 @@ func (s *ViewService) BrowseNext(ctx context.Context, sc *uasc.SecureChannel, r 
 	return resp, nil
 }
 
+// TranslateBrowsePathsToNodeIDs resolves each path in request order and returns
+// every matching local target. Remote references report the first unprocessed
+// path element so the caller can continue on the remote server.
+//
 // https://reference.opcfoundation.org/Core/Part4/v105/docs/5.9.4
-func (s *ViewService) TranslateBrowsePathsToNodeIDs(ctx context.Context, sc *uasc.SecureChannel, r ua.Request, reqID uint32) (ua.Response, error) {
+func (s *ViewService) TranslateBrowsePathsToNodeIDs(ctx context.Context, _ *uasc.SecureChannel, r ua.Request, _ uint32) (ua.Response, error) {
 	ctx = ualog.WithAttrs(ctx, newViewServiceLogAttribute("translate browse paths to node ids"))
 	logServiceRequest(ctx, r)
 
@@ -483,58 +489,123 @@ func (s *ViewService) TranslateBrowsePathsToNodeIDs(ctx context.Context, sc *uas
 	if err != nil {
 		return nil, err
 	}
+	if len(req.BrowsePaths) == 0 {
+		return nil, ua.StatusBadNothingToDo
+	}
 
 	resp := &ua.TranslateBrowsePathsToNodeIDsResponse{
-		ResponseHeader: &ua.ResponseHeader{
-			Timestamp:          time.Now(),
-			RequestHandle:      req.RequestHeader.RequestHandle,
-			ServiceResult:      ua.StatusOK,
-			ServiceDiagnostics: &ua.DiagnosticInfo{},
-			StringTable:        []string{},
-			AdditionalHeader:   ua.NewExtensionObject(nil),
-		},
-		Results: make([]*ua.BrowsePathResult, len(req.BrowsePaths)),
-
+		ResponseHeader:  NewResponseHeader(req.RequestHeader.RequestHandle, ua.StatusOK),
+		Results:         make([]*ua.BrowsePathResult, len(req.BrowsePaths)),
 		DiagnosticInfos: []*ua.DiagnosticInfo{},
 	}
-
-	findTarget := func(n types.Node, pathElements []*ua.RelativePathElement) (*ua.BrowsePathResult, error) {
-		for _, elem := range pathElements {
-			var e *ua.RelativePathElement = elem
-			for ref := range n.References().Find(func(r types.ReferenceWrapper) bool {
-				if r.ReferenceType().Equal(e.ReferenceTypeID) && r.IsForward() == !e.IsInverse {
-					referenceTarget := s.backend.Node(r.TargetNodeID().NodeID)
-					if strings.Compare(referenceTarget.BrowseName().Name, e.TargetName.Name) == 0 {
-						return true
-					}
-				}
-
-				return false
-			}) {
-				return &ua.BrowsePathResult{
-					StatusCode: ua.StatusOK,
-					Targets: []*ua.BrowsePathTarget{
-						{TargetID: ref.TargetNodeID(), RemainingPathIndex: math.MaxUint32},
-					},
-				}, nil
-			}
-		}
-
-		return &ua.BrowsePathResult{
-			StatusCode: ua.StatusBadNoMatch,
-			Targets:    []*ua.BrowsePathTarget{},
-		}, nil
+	for i, path := range req.BrowsePaths {
+		resp.Results[i] = s.translateBrowsePath(path)
 	}
-
-	for idx, path := range req.BrowsePaths {
-		if n := s.backend.Node(path.StartingNode); n != nil && path.RelativePath != nil {
-			if bpr, err := findTarget(n, path.RelativePath.Elements); err == nil {
-				resp.Results[idx] = bpr
-			}
-		}
-	}
-
 	return resp, nil
+}
+
+func (s *ViewService) translateBrowsePath(path *ua.BrowsePath) *ua.BrowsePathResult {
+	if path == nil || path.StartingNode == nil {
+		return &ua.BrowsePathResult{StatusCode: ua.StatusBadNodeIDInvalid}
+	}
+	start := s.backend.Node(path.StartingNode)
+	if start == nil {
+		return &ua.BrowsePathResult{StatusCode: ua.StatusBadNodeIDUnknown}
+	}
+	if path.RelativePath == nil || len(path.RelativePath.Elements) == 0 {
+		return &ua.BrowsePathResult{StatusCode: ua.StatusBadNothingToDo}
+	}
+	for _, element := range path.RelativePath.Elements {
+		if element == nil || element.TargetName == nil || element.TargetName.Name == "" {
+			return &ua.BrowsePathResult{StatusCode: ua.StatusBadBrowseNameInvalid}
+		}
+	}
+
+	result := &ua.BrowsePathResult{StatusCode: ua.StatusOK}
+	candidates := []types.Node{start}
+	for i, element := range path.RelativePath.Elements {
+		candidates = s.followBrowsePathElement(candidates, element, uint32(i), result)
+		if len(candidates) == 0 {
+			break
+		}
+	}
+	for _, target := range candidates {
+		result.Targets = append(result.Targets, &ua.BrowsePathTarget{
+			TargetID:           &ua.ExpandedNodeID{NodeID: target.ID()},
+			RemainingPathIndex: math.MaxUint32,
+		})
+	}
+	if len(result.Targets) == 0 {
+		result.StatusCode = ua.StatusBadNoMatch
+	}
+	return result
+}
+
+func (s *ViewService) followBrowsePathElement(candidates []types.Node, element *ua.RelativePathElement, index uint32, result *ua.BrowsePathResult) []types.Node {
+	var referenceTypes map[string]struct{}
+	if !isAllReferences(element.ReferenceTypeID) {
+		referenceTypes = map[string]struct{}{element.ReferenceTypeID.String(): {}}
+		if element.IncludeSubtypes {
+			for _, subtype := range getSubtypeRefs(s.backend, element.ReferenceTypeID, nil) {
+				referenceTypes[subtype.String()] = struct{}{}
+			}
+		}
+	}
+
+	type targetKey struct {
+		nodeID       string
+		namespaceURI string
+		serverIndex  uint32
+	}
+	seen := make(map[targetKey]struct{})
+	var next []types.Node
+	for _, candidate := range candidates {
+		refs := candidate.References()
+		if refs == nil {
+			continue
+		}
+		for ref := range refs.All() {
+			if ref.IsForward() == element.IsInverse {
+				continue
+			}
+			if referenceTypes != nil {
+				if _, ok := referenceTypes[ref.ReferenceType().String()]; !ok {
+					continue
+				}
+			}
+			targetID := ref.TargetNodeID()
+			if targetID == nil || targetID.NodeID == nil {
+				continue
+			}
+			key := targetKey{nodeID: targetID.NodeID.String(), namespaceURI: targetID.NamespaceURI, serverIndex: targetID.ServerIndex}
+			if _, ok := seen[key]; ok {
+				continue
+			}
+			seen[key] = struct{}{}
+
+			if targetID.ServerIndex != 0 {
+				// The target name at this hop still needs to be checked on the remote server.
+				result.StatusCode = ua.StatusUncertainReferenceOutOfServer
+				result.Targets = append(result.Targets, &ua.BrowsePathTarget{TargetID: targetID, RemainingPathIndex: index})
+				continue
+			}
+
+			var target types.Node
+			if targetID.NamespaceURI == "" {
+				target = s.backend.Node(targetID.NodeID)
+			} else {
+				// The NodeID inside the ExpandedNodeID cannot be used with a local namespace index.
+				target = ref.TargetNode()
+			}
+			if target == nil {
+				continue
+			}
+			if name := target.BrowseName(); name != nil && *name == *element.TargetName {
+				next = append(next, target)
+			}
+		}
+	}
+	return next
 }
 
 // https://reference.opcfoundation.org/Core/Part4/v105/docs/5.9.5
