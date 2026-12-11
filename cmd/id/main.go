@@ -12,6 +12,7 @@ import (
 	"log"
 	"maps"
 	"os"
+	"slices"
 	"strings"
 	"text/template"
 )
@@ -78,7 +79,7 @@ func main() {
 	{
 		out := strings.ReplaceAll(*out, "*", "names")
 		var b bytes.Buffer
-		if err := nameTmpl.Execute(&b, maps.Keys(groupedRows)); err != nil {
+		if err := nameTmpl.Execute(&b, slices.Sorted(maps.Keys(groupedRows))); err != nil {
 			log.Fatalf("Error generating code: %v", err)
 		}
 
