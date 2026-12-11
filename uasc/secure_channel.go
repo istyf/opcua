@@ -14,9 +14,9 @@ import (
 	"log"
 	"math"
 	"net"
+	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/gopcua/opcua/debug"
@@ -592,8 +592,8 @@ func (s *SecureChannel) verifyAndDecrypt(m *MessageChunk, b []byte, instance *ch
 		verified []byte
 	)
 
-	for i := len(instances) - 1; i >= 0; i-- {
-		if verified, err = instances[i].verifyAndDecrypt(m, b); err == nil {
+	for _, instance := range slices.Backward(instances) {
+		if verified, err = instance.verifyAndDecrypt(m, b); err == nil {
 			return verified, nil
 		}
 		debug.Printf("uasc %d: attempting an older channel state...", s.c.ID())
@@ -1124,8 +1124,8 @@ func (s *SecureChannel) sendAsyncWithTimeout(
 		}
 		s.c.SetWriteDeadline(time.Time{})
 
-		atomic.AddUint64(&instance.bytesSent, uint64(n))
-		atomic.AddUint32(&instance.messagesSent, 1)
+		instance.bytesSent.Add(uint64(n))
+		instance.messagesSent.Add(1)
 
 		debug.Printf("uasc %d/%d: send %T with %d bytes", s.c.ID(), reqID, req, len(chunk))
 	}
@@ -1311,8 +1311,8 @@ func (s *SecureChannel) writeMessageChunks(ctx context.Context, instance *channe
 		}
 
 		total += n
-		atomic.AddUint64(&instance.bytesSent, uint64(n))
-		atomic.AddUint32(&instance.messagesSent, 1)
+		instance.bytesSent.Add(uint64(n))
+		instance.messagesSent.Add(1)
 	}
 
 	debug.Printf("uasc %d/%d: send %T with %d bytes in %d chunks", s.c.ID(), reqID, body, total, len(chunks))

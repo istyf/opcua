@@ -49,11 +49,11 @@ var (
 )
 
 // connid stores the current connection id. updated with atomic.AddUint32
-var connid uint32
+var connid atomic.Uint32
 
 // nextid returns the next connection id
 func nextid() uint32 {
-	return atomic.AddUint32(&connid, 1)
+	return connid.Add(1)
 }
 
 // Dialer establishes a connection to an endpoint.
